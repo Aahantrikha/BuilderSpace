@@ -178,7 +178,7 @@ gcloud run deploy codejam-backend --source . --region us-central1
 
 ### Update frontend
 ```bash
-cd
+# Run this from the repository root.
 gcloud run deploy codejam-frontend --source . --region us-central1
 ```
 
