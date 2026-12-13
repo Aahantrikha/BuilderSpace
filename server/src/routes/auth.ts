@@ -77,7 +77,7 @@ router.post('/signup', async (req, res) => {
   } catch (error) {
     console.error('Signup error:', error instanceof Error ? error.message : 'Unknown error');
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors[0].message });
+      return res.status(400).json({ error: error.issues[0].message });
     }
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -131,7 +131,7 @@ router.post('/login', async (req, res) => {
   } catch (error) {
     console.error('Login error:', error instanceof Error ? error.message : 'Unknown error');
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors[0].message });
+      return res.status(400).json({ error: error.issues[0].message });
     }
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -206,7 +206,7 @@ router.post('/google', async (req, res) => {
   } catch (error) {
     console.error('Google auth error:', error instanceof Error ? error.message : 'Unknown error');
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors[0].message });
+      return res.status(400).json({ error: error.issues[0].message });
     }
     res.status(500).json({ error: 'Google authentication failed' });
   }
@@ -298,7 +298,7 @@ router.put('/profile', authenticateToken, async (req: AuthRequest, res) => {
   } catch (error) {
     console.error('Update profile error:', error instanceof Error ? error.message : 'Unknown error');
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors[0].message });
+      return res.status(400).json({ error: error.issues[0].message });
     }
     res.status(500).json({ error: 'Internal server error' });
   }

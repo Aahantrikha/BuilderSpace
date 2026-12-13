@@ -218,7 +218,7 @@ export class GroupChatService {
     }
 
     return {
-      id: message.id || (message as any)._id.toString(),
+      id: message._id.toString(),
       spaceId: message.spaceId.toString(),
       senderId: (message.senderId as any)?._id?.toString() || message.senderId,
       senderName: (message.senderId as any)?.name || 'Unknown User',

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: aahan-builderspace-preview
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev && npm run build:check && npm ci --include=dev --prefix server && npm run build --prefix server
+    startCommand: npm start --prefix server
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: MONGODB_URI
+        sync: false

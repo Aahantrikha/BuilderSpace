@@ -21,6 +21,16 @@ export interface BuilderSpaceDetails {
   updatedAt: Date;
 }
 
+function memberDetails(member: InstanceType<typeof TeamMember>): TeamMemberDetails {
+  const value = member.toObject();
+  return { ...value, id: value._id.toString(), userId: value.userId.toString(), postId: value.postId.toString() };
+}
+
+function spaceDetails(space: InstanceType<typeof TeamSpace>): BuilderSpaceDetails {
+  const value = space.toObject();
+  return { ...value, id: value._id.toString(), postId: value.postId.toString() };
+}
+
 export interface InviteResult {
   teamMember: TeamMemberDetails;
   builderSpace: BuilderSpaceDetails;
@@ -166,7 +176,7 @@ export class TeamFormationService {
       joinedAt: new Date(),
     });
 
-    return result.toObject() as TeamMemberDetails;
+    return memberDetails(result);
   }
 
   /**
@@ -190,7 +200,7 @@ export class TeamFormationService {
 
     if (existingSpace) {
       return {
-        space: existingSpace.toObject() as BuilderSpaceDetails,
+        space: spaceDetails(existingSpace),
         isNew: false,
       };
     }
@@ -204,7 +214,7 @@ export class TeamFormationService {
     });
 
     return {
-      space: result.toObject() as BuilderSpaceDetails,
+      space: spaceDetails(result),
       isNew: true,
     };
   }
@@ -264,7 +274,7 @@ export class TeamFormationService {
       postId
     });
 
-    return space ? (space.toObject() as BuilderSpaceDetails) : null;
+    return space ? spaceDetails(space) : null;
   }
 
   /**

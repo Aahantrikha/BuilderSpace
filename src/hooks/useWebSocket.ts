@@ -4,8 +4,8 @@ import { useAuth } from '@/context/AuthContext';
 export function useWebSocket() {
   const { user } = useAuth();
   const wsRef = useRef<WebSocket | null>(null);
-  const reconnectTimeoutRef = useRef<NodeJS.Timeout>();
-  const heartbeatIntervalRef = useRef<NodeJS.Timeout>();
+  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const heartbeatIntervalRef = useRef<ReturnType<typeof setInterval> | undefined>(undefined);
   const messageHandlersRef = useRef<Set<(data: any) => void>>(new Set());
   const isConnectingRef = useRef(false);
 
@@ -31,6 +31,8 @@ export function useWebSocket() {
     }
 
     isConnectingRef.current = true;
+    const token = localStorage.getItem('kaivan_token');
+    if (!token) { isConnectingRef.current = false; return; }
 
     // Automatically detect the correct WebSocket URL
     const currentHost = window.location.hostname;
@@ -39,18 +41,16 @@ export function useWebSocket() {
     if (import.meta.env.VITE_API_URL) {
       // Use environment variable if set
       const apiUrl = import.meta.env.VITE_API_URL;
-      wsBaseUrl = apiUrl.replace('/api', '').replace('http://', 'ws://').replace('https://', 'wss://');
+      wsBaseUrl = apiUrl.replace(/\/api\/?$/, '').replace('http://', 'ws://').replace('https://', 'wss://');
     } else if (currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
       // If accessing from network, use the same host
-      wsBaseUrl = `ws://${currentHost}:3001`;
+      wsBaseUrl = window.location.origin.replace(/^http/, 'ws');
     } else {
       // Default to localhost
       wsBaseUrl = 'ws://localhost:3001';
     }
     
-    const wsUrl = `${wsBaseUrl}/ws?userId=${user.id}`;
-    console.log('[WebSocket] Connecting to:', wsUrl);
-    const ws = new WebSocket(wsUrl);
+    const ws = new WebSocket(`${wsBaseUrl}/ws`, ['access', token]);
 
     ws.onopen = () => {
       console.log('[WebSocket] Connected successfully');

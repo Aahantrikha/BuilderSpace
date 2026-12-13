@@ -22,6 +22,7 @@ export type Startup = {
   founderId: string;
   name: string;
   description: string;
+  logo?: string;
   stage: 'Idea' | 'Prototype' | 'Launched';
   skillsNeeded: string[];
   createdAt: Date;
@@ -40,6 +41,7 @@ export type Hackathon = {
   creatorId: string;
   name: string;
   description: string;
+  logo?: string;
   teamSize: number;
   deadline: Date;
   skillsNeeded: string[];

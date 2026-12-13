@@ -186,8 +186,8 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
   } catch (error: any) {
     console.error('Create hackathon error:', error?.message || error);
     if (error instanceof z.ZodError) {
-      console.error('Validation errors:', error.errors);
-      return res.status(400).json({ error: error.errors[0].message });
+      console.error('Validation errors:', error.issues);
+      return res.status(400).json({ error: error.issues[0].message });
     }
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -223,7 +223,7 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
   } catch (error: any) {
     console.error('Update hackathon error:', error);
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors[0].message });
+      return res.status(400).json({ error: error.issues[0].message });
     }
     res.status(500).json({ error: 'Internal server error' });
   }

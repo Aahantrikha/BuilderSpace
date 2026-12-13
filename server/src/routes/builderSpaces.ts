@@ -99,7 +99,7 @@ router.post('/:id/invite', authenticateToken, async (req: AuthRequest, res) => {
   } catch (error: any) {
     console.error('Invite user error:', error);
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors[0].message });
+      return res.status(400).json({ error: error.issues[0].message });
     }
     res.status(500).json({ error: error.message || 'Internal server error' });
   }
@@ -243,7 +243,7 @@ router.post('/:id/messages', authenticateToken, async (req: AuthRequest, res) =>
   } catch (error: any) {
     console.error('Send group message error:', error);
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors[0].message });
+      return res.status(400).json({ error: error.issues[0].message });
     }
     if (error.message.includes('not found') || error.message.includes('not a member') || error.message.includes('not authorized')) {
       return res.status(403).json({ error: error.message });
@@ -297,7 +297,7 @@ router.post('/:id/links', authenticateToken, async (req: AuthRequest, res) => {
   } catch (error: any) {
     console.error('Add shared link error:', error);
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors[0].message });
+      return res.status(400).json({ error: error.issues[0].message });
     }
     if (error.message.includes('not found') || error.message.includes('not a member')) {
       return res.status(403).json({ error: error.message });
@@ -373,7 +373,7 @@ router.post('/:id/tasks', authenticateToken, async (req: AuthRequest, res) => {
   } catch (error: any) {
     console.error('Create task error:', error);
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors[0].message });
+      return res.status(400).json({ error: error.issues[0].message });
     }
     if (error.message.includes('not found') || error.message.includes('not a member')) {
       return res.status(403).json({ error: error.message });
@@ -423,7 +423,7 @@ router.put('/:id/tasks/:taskId', authenticateToken, async (req: AuthRequest, res
   } catch (error: any) {
     console.error('Update task error:', error);
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors[0].message });
+      return res.status(400).json({ error: error.issues[0].message });
     }
     if (error.message.includes('not found')) {
       return res.status(404).json({ error: error.message });

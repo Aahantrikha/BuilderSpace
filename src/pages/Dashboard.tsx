@@ -35,7 +35,7 @@ export function Dashboard() {
   const [loading, setLoading] = useState(true);
 
   // Connect to WebSocket for real-time stats updates
-  const { lastMessage } = useWebSocket(user?.id || null);
+  const { subscribe } = useWebSocket();
 
   useEffect(() => {
     loadDashboardData();
@@ -43,10 +43,10 @@ export function Dashboard() {
 
   // Listen for real-time stats updates
   useEffect(() => {
-    if (lastMessage?.type === 'stats_update') {
-      setStats(lastMessage.payload);
-    }
-  }, [lastMessage]);
+    return subscribe(message => {
+      if (message?.type === 'stats_update') setStats(message.payload);
+    });
+  }, [subscribe]);
 
   const loadDashboardData = async () => {
     try {

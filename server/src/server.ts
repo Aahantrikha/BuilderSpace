@@ -5,6 +5,9 @@ import cookieParser from 'cookie-parser';
 import rateLimit from 'express-rate-limit';
 import dotenv from 'dotenv';
 import { createServer } from 'http';
+import mongoose from 'mongoose';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 // Import database connection
 import { connectDB } from './db/connection.js';
@@ -25,19 +28,22 @@ import { messageBroadcastService } from './services/MessageBroadcastService.js';
 
 // Load environment variables
 dotenv.config({ path: '.env' });
+if (process.env.NODE_ENV === 'production' && (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32)) {
+  throw new Error('JWT_SECRET must be at least 32 characters in production');
+}
 
 // Connect to MongoDB (continue even if it fails for local development)
 try {
   await connectDB();
   console.log('✅ MongoDB connected - all features available');
 } catch (error) {
-  console.warn('⚠️  MongoDB connection failed - server will run in limited mode');
-  console.warn('   Some features may not work without database connection');
-  console.warn('   Error:', error instanceof Error ? error.message : 'Unknown error');
+  if (process.env.NODE_ENV === 'production') throw error;
+  console.warn('MongoDB unavailable in local development:', error instanceof Error ? error.message : 'Unknown error');
 }
 
 const app = express();
 const PORT = parseInt(process.env.PORT || '3001', 10);
+app.set('trust proxy', 1);
 
 // Security middleware
 app.use(helmet({
@@ -60,43 +66,7 @@ const authLimiter = rateLimit({
 });
 
 // CORS configuration
-app.use(cors({
-  origin: (origin, callback) => {
-    console.log('[CORS] Request from origin:', origin);
-    console.log('[CORS] NODE_ENV:', process.env.NODE_ENV);
-    
-    // Allow all origins in development
-    if (process.env.NODE_ENV !== 'production') {
-      console.log('[CORS] Development mode - allowing all origins');
-      callback(null, true);
-    } else {
-      // In production, allow specific origins
-      const allowedOrigins = [
-        process.env.FRONTEND_URL,
-        'https://codejam-three.vercel.app',
-      ];
-      
-      console.log('[CORS] Allowed origins:', allowedOrigins);
-      
-      // Allow all Vercel preview deployments
-      if (!origin || 
-          allowedOrigins.includes(origin) || 
-          origin.includes('vercel.app')) {
-        console.log('[CORS] Origin allowed');
-        callback(null, true);
-      } else {
-        console.log('[CORS] Origin blocked');
-        callback(new Error('Not allowed by CORS'));
-      }
-    }
-  },
-  credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  exposedHeaders: ['Content-Type', 'Authorization'],
-  preflightContinue: false,
-  optionsSuccessStatus: 204
-}));
+if (process.env.NODE_ENV !== 'production') app.use(cors());
 
 // Body parsing middleware
 app.use(express.json({ limit: '10mb' }));
@@ -104,16 +74,18 @@ app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 app.use(cookieParser());
 
 // Health check endpoint
-app.get('/health', (req, res) => {
-  res.json({ 
-    status: 'OK', 
-    timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'development'
-  });
+app.get('/health', async (_req, res) => {
+  try {
+    if (!mongoose.connection.db) throw new Error('Database disconnected');
+    await mongoose.connection.db.admin().ping();
+    res.json({ status: 'ok' });
+  } catch {
+    res.status(503).json({ status: 'unavailable' });
+  }
 });
 
 // Test connection page
-app.get('/test-connection.html', (req, res) => {
+if (process.env.NODE_ENV !== 'production') app.get('/test-connection.html', (req, res) => {
   res.send(`<!DOCTYPE html>
 <html>
 <head>
@@ -221,10 +193,18 @@ app.use('/api/teams', teamRoutes);
 app.use('/api/stats', statsRoutes);
 app.use('/api/upload', uploadRoutes);
 
-// 404 handler
-app.use('*', (req, res) => {
+// API 404 handler
+app.use('/api', (req, res) => {
   res.status(404).json({ error: 'Route not found' });
 });
+
+if (process.env.NODE_ENV === 'production') {
+  const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../dist');
+  app.use(express.static(dist));
+  app.get('*', (_req, res) => res.sendFile(path.join(dist, 'index.html')));
+} else {
+  app.use('*', (_req, res) => res.status(404).json({ error: 'Route not found' }));
+}
 
 // Global error handler
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -252,7 +232,7 @@ httpServer.listen(PORT, '0.0.0.0', () => {
   console.log(`🌍 Environment: ${process.env.NODE_ENV || 'development'}`);
   console.log(`📊 Health check: http://localhost:${PORT}/health`);
   console.log(`🌐 Network access: http://0.0.0.0:${PORT} (accessible from all network interfaces)`);
-  console.log(`🔓 CORS: Allowing all origins in development mode`);
+  console.log(`🔓 CORS: ${process.env.NODE_ENV === 'production' ? 'same origin' : 'development origins'}`);
   console.log(`🔌 WebSocket server ready`);
 });
 
