@@ -1,5 +1,7 @@
 # CodeJam - GCP Quick Start (30 Minutes)
 
+> **Status: stale.** The repository layout and deployment scripts have changed; these instructions have not been verified against the current root-level frontend and `server/` backend. Do not run them as-is. The scripts still expect an `app/` directory.
+
 Get your CodeJam app running on Google Cloud Platform in 30 minutes.
 
 ---
@@ -75,7 +77,7 @@ chmod +x setup-gcp.sh
 **You'll be prompted for:**
 - MongoDB URI (from Step 2)
 - JWT Secret (any random 32+ character string)
-- Google Client Secret: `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`
+- Google OAuth client secret from your own Google Cloud project (keep it private; do not paste it into source files or commit it)
 - Supabase Service Key: (your key from Supabase dashboard)
 
 ---
@@ -170,13 +172,13 @@ gcloud run services describe codejam-frontend --region us-central1
 
 ### Update backend
 ```bash
-cd app/server
+cd server
 gcloud run deploy codejam-backend --source . --region us-central1
 ```
 
 ### Update frontend
 ```bash
-cd app
+# Run this from the repository root.
 gcloud run deploy codejam-frontend --source . --region us-central1
 ```
 

@@ -1,5 +1,7 @@
 # CodeJam - GCP Deployment Guide
 
+> **Status: stale.** These commands and the deployment scripts have not been verified against the current repository layout. They refer to an older `app/` directory; the current frontend is at the repository root and the backend is in `server/`. Review and adapt the deployment configuration before running any command.
+
 Deploy your CodeJam application to Google Cloud Platform using Cloud Run.
 
 ---
@@ -80,7 +82,7 @@ echo -n "your-supabase-service-key" | gcloud secrets create SUPABASE_SERVICE_KEY
 ### Step 4: Deploy Backend
 
 ```bash
-cd app/server
+cd server
 
 # Build and deploy to Cloud Run
 gcloud run deploy codejam-backend \
@@ -204,7 +206,7 @@ gcloud run services update codejam-backend \
   --set-env-vars "FRONTEND_URL=https://codejam.space"
 
 # Rebuild frontend with new API URL
-cd app
+# Run from the repository root
 cat > .env << EOF
 VITE_API_URL=https://api.codejam.space/api
 VITE_GOOGLE_CLIENT_ID=826418995384-i8skr4dciv9n1fa8l0bpg8jcl3hjohjm.apps.googleusercontent.com
@@ -249,7 +251,7 @@ gcloud run deploy codejam-backend \
 ### Update Frontend
 
 ```bash
-cd app
+# Run from the repository root
 
 # Redeploy
 gcloud run deploy codejam-frontend \
@@ -332,7 +334,7 @@ gcloud run logs read codejam-backend --region us-central1 --limit 100
 ```bash
 # Check if API URL is correct
 # Rebuild with correct VITE_API_URL
-cd app
+# Run from the repository root
 cat .env
 npm run build
 gcloud run deploy codejam-frontend --source . --region us-central1

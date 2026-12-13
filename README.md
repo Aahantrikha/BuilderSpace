@@ -1,259 +1,112 @@
-# CodeJam - Student Collaboration Platform 🚀
+# BuilderSpace
 
-A modern platform connecting students for startups, hackathons, and collaborative projects.
+BuilderSpace (also branded “CodeJam” in parts of the UI) is a student collaboration platform prototype. It combines a React web client with an Express API for startup opportunities, hackathons, applications, teams, and shared workspaces.
 
-## 🎯 Features
+## What is implemented
 
-### Core Features
-- **User Authentication** - Email/password + Google OAuth
-- **Startups** - Post and discover startup opportunities
-- **Hackathons** - Create and join hackathon teams
-- **Applications** - Apply to opportunities with custom messages
-- **Team Formation** - Accept applicants and build teams
-- **Real-time Stats** - Live platform statistics
+- Email/password and Google sign-in routes, with access tokens and refresh-token cookies.
+- Startup and hackathon listings, detail pages, creation, updates, and applications.
+- Team invitations and builder spaces with member lists, messages, links, and tasks.
+- Screening chats, profile updates, statistics, and optional avatar uploads.
+- A WebSocket server used to broadcast selected platform updates.
 
-### Workspace Features
-- **Builder Spaces** - Dedicated workspaces for each team
-- **Group Chat** - Real-time team messaging
-- **Screening Chats** - 1-on-1 founder-applicant conversations
-- **Shared Links** - Organize important resources
-- **Task Management** - Track team progress
-- **WebSocket Updates** - Real-time synchronization
+These features require the backend and its configured services. The repository does not include a production data set or a hosted application URL.
 
-## 🛠️ Tech Stack
+## Technology
 
-### Frontend
-- React 19 + TypeScript
-- Vite for build tooling
-- TailwindCSS + shadcn/ui components
-- React Router for navigation
-- Framer Motion for animations
-- WebSocket for real-time features
+- Frontend: React 19, TypeScript, Vite, React Router, Tailwind CSS, Radix UI, and Framer Motion.
+- Backend: Node.js, Express, TypeScript, Mongoose/MongoDB, Zod, JWT, and WebSocket (`ws`).
+- Optional avatar storage: Supabase Storage.
 
-### Backend
-- Node.js + Express
-- TypeScript
-- MongoDB Atlas + Mongoose
-- JWT authentication
-- WebSocket (ws library)
-- Google OAuth 2.0
+## Repository layout
 
-## 📁 Project Structure
-
-```
-codejam/
-├── app/
-│   ├── src/                    # Frontend source
-│   │   ├── components/         # React components
-│   │   ├── pages/              # Page components
-│   │   ├── services/           # API services
-│   │   ├── context/            # React context
-│   │   ├── hooks/              # Custom hooks
-│   │   └── types/              # TypeScript types
-│   │
-│   └── server/                 # Backend source
-│       ├── src/
-│       │   ├── routes/         # API routes (7 files)
-│       │   ├── services/       # Business logic (10 files)
-│       │   ├── middleware/     # Auth & error handling
-│       │   ├── db/             # MongoDB models & connection
-│       │   └── utils/          # Helper functions
-│       │
-│       ├── package.json
-│       ├── tsconfig.json
-│       └── vitest.config.ts
-│
-├── ARCHITECTURE.md             # System architecture
-├── PROJECT_OVERVIEW.md         # Detailed documentation
-├── FILE_STRUCTURE.md           # File organization
-├── MIGRATION_COMPLETE.md       # MongoDB migration summary
-├── READY_TO_DEPLOY.md          # Deployment guide
-└── README.md                   # This file
+```text
+.
+├── src/                 # Vite frontend
+├── public/
+├── server/
+│   ├── src/routes/      # Express API routes
+│   ├── src/db/          # Mongoose models and connection
+│   └── src/             # Middleware, utilities, and services
+├── package.json         # Frontend scripts and dependencies
+└── server/package.json  # Backend scripts and dependencies
 ```
 
-## 🚀 Quick Start
+## Local development
 
-### Prerequisites
-- Node.js 18+ and npm
-- MongoDB Atlas account (free tier)
-- Google OAuth credentials
+Prerequisites: Node.js 18 or later and npm. MongoDB is required for database-backed features. Google OAuth and Supabase are optional unless you use those integrations.
 
-### 1. Clone and Install
+1. Clone the repository and install the frontend dependencies:
+
+   ```bash
+   git clone https://github.com/Aahantrikha/BuilderSpace.git
+   cd BuilderSpace
+   npm install
+   ```
+
+2. Configure the backend:
+
+   ```bash
+   cd server
+   npm install
+   ```
+
+   Copy `server/.env.example` to `server/.env`, then set at least `MONGODB_URI` and a strong `JWT_SECRET`. Set Google OAuth variables to enable Google sign-in and Supabase variables to enable avatar uploads. Never commit real credentials.
+
+3. Start the API from the `server` directory:
+
+   ```bash
+   npm run dev
+   ```
+
+   The API defaults to port 3001. Its health endpoint is `http://localhost:3001/health`.
+
+4. In a second terminal, from the repository root, optionally create a root `.env` with:
+
+   ```env
+   VITE_API_URL=http://localhost:3001/api
+   ```
+
+   Start the Vite client:
+
+   ```bash
+   npm run dev
+   ```
+
+   Vite is configured for port 5174. Open `http://localhost:5174`.
+
+## Useful commands
+
+Run these from the repository root for the frontend:
 
 ```bash
-# Clone the repository
-git clone https://github.com/YOUR_USERNAME/codejam.git
-cd codejam
-
-# Install frontend dependencies
-cd app
-npm install
-
-# Install backend dependencies
-cd server
-npm install
-```
-
-### 2. Configure Environment Variables
-
-**Backend** (`app/server/.env`):
-```env
-# MongoDB
-MONGODB_URI="mongodb+srv://username:password@cluster.mongodb.net/codejam?retryWrites=true&w=majority"
-
-# JWT
-JWT_SECRET="your-super-secret-jwt-key"
-JWT_EXPIRES_IN="7d"
-
-# Google OAuth
-GOOGLE_CLIENT_ID="your-google-client-id"
-GOOGLE_CLIENT_SECRET="your-google-client-secret"
-
-# Server
-PORT=3001
-NODE_ENV="development"
-FRONTEND_URL="http://localhost:5173"
-```
-
-**Frontend** (`app/.env`):
-```env
-VITE_API_URL="http://localhost:3001/api"
-VITE_GOOGLE_CLIENT_ID="your-google-client-id"
-```
-
-### 3. Run Development Servers
-
-**Backend**:
-```bash
-cd app/server
 npm run dev
+npm run build
+npm run build:check
+npm run lint
 ```
 
-**Frontend** (in a new terminal):
+Run these from `server/` for the API:
+
 ```bash
-cd app
 npm run dev
-```
-
-Visit http://localhost:5173 to see the app!
-
-## 📦 Deployment
-
-Deploy to Google Cloud Platform (GCP) using Cloud Run.
-
-**Quick Start**: See **[GCP_QUICKSTART.md](GCP_QUICKSTART.md)** for 30-minute deployment guide.
-
-**Full Guide**: See **[DEPLOYMENT.md](DEPLOYMENT.md)** for complete step-by-step instructions.
-
-**What you'll get**:
-- Frontend on Cloud Run (serverless)
-- Backend on Cloud Run (serverless)
-- MongoDB Atlas (free tier)
-- Custom domain with SSL (optional)
-- Total cost: ~$5-10/month (free tier covers most usage)
-
-## 🧪 Testing
-
-```bash
-# Run all tests
-cd app/server
+npm run build
+npm start
 npm test
-
-# Run tests in watch mode
-npm run test:watch
-
-# Run tests with UI
-npm run test:ui
-
-# Generate coverage report
-npm run test:coverage
 ```
 
-## 📚 Documentation
+## API areas
 
-- **[GCP_QUICKSTART.md](GCP_QUICKSTART.md)** - 30-minute deployment guide
-- **[DEPLOYMENT.md](DEPLOYMENT.md)** - Complete deployment guide (GCP + custom domain)
-- **README.md** - This file (project overview and quick start)
+Routes are mounted under `/api` for authentication, startups, hackathons, applications, teams, builder spaces, screening chats, statistics, and avatar uploads. The backend also exposes `GET /health`. See `server/src/server.ts` and `server/src/routes/` for the route mounts and current behavior.
 
-## 🔐 Security Features
+## Deployment status
 
-- Bcrypt password hashing
-- JWT token authentication
-- HTTP-only cookies
-- CORS configuration
-- Rate limiting
-- Input validation with Zod
-- XSS protection with Helmet
-- SQL injection prevention (MongoDB)
+The repository contains Cloud Run Dockerfiles, deployment scripts, and deployment guides. The scripts and guides still reference an older `app/` directory layout, while the current frontend and backend live at the repository root and in `server/`. Treat these deployment instructions as stale; they have not been verified against the current layout. No deployment is claimed here.
 
-## 🌐 API Endpoints
+## Security notes
 
-### Authentication
-- `POST /api/auth/signup` - Create account
-- `POST /api/auth/login` - Login
-- `POST /api/auth/google` - Google OAuth
-- `GET /api/auth/me` - Get current user
-- `POST /api/auth/logout` - Logout
+Use private, strong values for server-side secrets. The frontend OAuth client ID is public configuration; never put the Google client secret or Supabase service key in frontend variables. The access token is stored by the browser client in local storage.
 
-### Startups
-- `GET /api/startups` - List all startups
-- `POST /api/startups` - Create startup
-- `GET /api/startups/:id` - Get startup details
-- `PUT /api/startups/:id` - Update startup
-- `DELETE /api/startups/:id` - Delete startup
+## License
 
-### Hackathons
-- `GET /api/hackathons` - List all hackathons
-- `POST /api/hackathons` - Create hackathon
-- `GET /api/hackathons/:id` - Get hackathon details
-- `PUT /api/hackathons/:id` - Update hackathon
-- `DELETE /api/hackathons/:id` - Delete hackathon
-
-### Applications
-- `POST /api/applications` - Apply to opportunity
-- `GET /api/applications/my` - My applications
-- `GET /api/applications/received/:postId` - Received applications
-- `PUT /api/applications/:id/status` - Accept/reject
-
-### Teams
-- `POST /api/teams/invite` - Invite to team
-- `GET /api/teams/:postType/:postId` - Get team members
-
-### Builder Spaces
-- `GET /api/spaces/:postType/:postId` - Get workspace
-- `POST /api/spaces/:spaceId/messages` - Send message
-- `POST /api/spaces/:spaceId/links` - Add link
-- `POST /api/spaces/:spaceId/tasks` - Create task
-- `PUT /api/spaces/tasks/:taskId` - Update task
-
-### Stats
-- `GET /api/stats` - Platform statistics
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📝 License
-
-This project is licensed under the MIT License.
-
-## 🆘 Support
-
-- Check the documentation in the `/docs` folder
-- Open an issue on GitHub
-- Contact: your-email@example.com
-
-## 🎉 Acknowledgments
-
-- Built with React, Node.js, and MongoDB
-- UI components from shadcn/ui
-- Icons from Lucide React
-- Deployed on Google Cloud Platform
-
----
-
-**Ready to launch?** Follow the deployment guide in **[DEPLOYMENT.md](DEPLOYMENT.md)**! 🚀
+The backend package declares MIT, but this repository does not currently contain a root `LICENSE` file. Check the intended license before redistributing the project.
