@@ -2,6 +2,13 @@
 
 A modern platform connecting students for startups, hackathons, and collaborative projects.
 
+## Preview status
+
+- **Preview:** https://codejam-git-deployment-free-render-80e34f-aahantrikhas-projects.vercel.app
+- **Support:** [aahantrikha19@gmail.com](mailto:aahantrikha19@gmail.com)
+
+> The preview page is available, but its MongoDB database is not connected. Authentication, saved data, and collaboration flows have not been verified. Do not use real accounts or data until those checks pass.
+
 ## 🎯 Features
 
 ### Core Features
@@ -245,15 +252,15 @@ This project is licensed under the MIT License.
 
 - Check the documentation in the `/docs` folder
 - Open an issue on GitHub
-- Contact: your-email@example.com
+- Email [aahantrikha19@gmail.com](mailto:aahantrikha19@gmail.com)
 
 ## 🎉 Acknowledgments
 
 - Built with React, Node.js, and MongoDB
 - UI components from shadcn/ui
 - Icons from Lucide React
-- Deployed on Google Cloud Platform
+- Deployment preview is not production-ready
 
 ---
 
-**Ready to launch?** Follow the deployment guide in **[DEPLOYMENT.md](DEPLOYMENT.md)**! 🚀
+**Deployment status:** The preview is for evaluation only; complete database and authentication checks before a production launch.
