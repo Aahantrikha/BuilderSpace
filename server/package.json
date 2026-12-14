@@ -34,12 +34,12 @@
     "isomorphic-dompurify": "^2.35.0",
     "jsonwebtoken": "^9.0.2",
     "mongodb": "^7.1.0",
-    "mongoose": "^8.1.0",
+    "mongoose": "^9.13.4",
     "multer": "^2.0.2",
-    "nodemailer": "^6.9.7",
+    "nodemailer": "^10.6.6",
     "typescript": "^5.3.3",
     "ws": "^8.19.0",
-    "zod": "^3.22.4"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/mongoose": "^5.11.97",

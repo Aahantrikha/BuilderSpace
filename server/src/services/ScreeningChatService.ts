@@ -159,13 +159,13 @@ export class ScreeningChatService {
       status: application.status,
       createdAt: application.createdAt,
       founder: founderUser ? {
-        id: founderUser.id,
+        id: founderUser._id.toString(),
         name: founderUser.name,
         email: founderUser.email,
         avatar: founderUser.avatar || undefined,
       } : undefined,
       applicant: applicantUser ? {
-        id: applicantUser.id,
+        id: applicantUser._id.toString(),
         name: applicantUser.name,
         email: applicantUser.email,
         avatar: applicantUser.avatar || undefined,
@@ -193,11 +193,11 @@ export class ScreeningChatService {
     }).lean();
 
     // Get all accepted applications for user's posts (as founder)
-    const userStartups = await Startup.find({ founderId: userId }).select('id').lean();
-    const userHackathons = await Hackathon.find({ creatorId: userId }).select('id').lean();
+    const userStartups = await Startup.find({ founderId: userId }).select('_id').lean();
+    const userHackathons = await Hackathon.find({ creatorId: userId }).select('_id').lean();
 
-    const startupIds = userStartups.map(s => s.id);
-    const hackathonIds = userHackathons.map(h => h.id);
+    const startupIds = userStartups.map(s => s._id);
+    const hackathonIds = userHackathons.map(h => h._id);
 
     let founderApplications: any[] = [];
 
@@ -267,13 +267,13 @@ export class ScreeningChatService {
           status: app.status,
           createdAt: app.createdAt || new Date(),
           founder: founderUser ? {
-            id: founderUser.id,
+            id: founderUser._id.toString(),
             name: founderUser.name,
             email: founderUser.email,
             avatar: founderUser.avatar || undefined,
           } : undefined,
           applicant: applicantUser ? {
-            id: applicantUser.id,
+            id: applicantUser._id.toString(),
             name: applicantUser.name,
             email: applicantUser.email,
             avatar: applicantUser.avatar || undefined,

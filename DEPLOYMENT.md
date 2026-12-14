@@ -381,3 +381,15 @@ Your CodeJam application is now live on Google Cloud Platform!
 
 **Last Updated**: February 2026
 **Platform**: Google Cloud Platform (Cloud Run)
+
+## Separate free Render preview
+
+`render.preview.yaml` runs the React frontend and Express API in one Render free web service. The frontend calls `/api` and the WebSocket uses the same host. This preview is separate from any existing deployment.
+
+1. Create a **new, empty MongoDB Atlas free database** for this preview. Do not point the service at a production database. Allow Render's outbound connections in Atlas and use a dedicated database user with access only to this preview database.
+2. Create a Render Blueprint from `render.preview.yaml` on this branch. Set `MONGODB_URI` as a secret environment variable with the dedicated Atlas connection string. Render generates `JWT_SECRET`; keep it secret and stable across restarts.
+3. Wait for `/health` to return HTTP 200. It returns 503 when MongoDB cannot be pinged. Open the Render URL, register a disposable account, sign in, reload, create a test startup or hackathon, and verify it persists after restart. Check that an unauthenticated WebSocket is rejected.
+
+Avatar uploads need separate Supabase storage credentials (`SUPABASE_URL` and `SUPABASE_SERVICE_KEY`) and are not part of this preview. No migration of existing user data is performed. Keep the preview private to test users until its full database backed flows have been exercised.
+
+The code builds and the production npm audit is clear as of this branch. Live database and browser flows still need verification after the preview database is provisioned.

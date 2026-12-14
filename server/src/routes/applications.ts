@@ -63,8 +63,8 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
   } catch (error: any) {
     console.error('Create application error:', error?.message || error);
     if (error instanceof z.ZodError) {
-      console.error('Validation errors:', error.errors);
-      return res.status(400).json({ error: error.errors[0].message });
+      console.error('Validation errors:', error.issues);
+      return res.status(400).json({ error: error.issues[0].message });
     }
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -90,7 +90,7 @@ router.get('/my', authenticateToken, async (req: AuthRequest, res) => {
           return {
             ...app,
             post: startup ? {
-              id: startup.id,
+              id: startup._id.toString(),
               name: startup.name,
               stage: startup.stage,
               founder: startup.founderId ? {
@@ -108,7 +108,7 @@ router.get('/my', authenticateToken, async (req: AuthRequest, res) => {
           return {
             ...app,
             post: hackathon ? {
-              id: hackathon.id,
+              id: hackathon._id.toString(),
               name: hackathon.name,
               deadline: hackathon.deadline,
               creator: hackathon.creatorId ? {
@@ -132,11 +132,11 @@ router.get('/my', authenticateToken, async (req: AuthRequest, res) => {
 router.get('/received', authenticateToken, async (req: AuthRequest, res) => {
   try {
     // Get user's startups and hackathons
-    const userStartups = await Startup.find({ founderId: req.user!.id }).select('id').lean();
-    const userHackathons = await Hackathon.find({ creatorId: req.user!.id }).select('id').lean();
+    const userStartups = await Startup.find({ founderId: req.user!.id }).select('_id').lean();
+    const userHackathons = await Hackathon.find({ creatorId: req.user!.id }).select('_id').lean();
 
-    const startupIds = userStartups.map(s => s.id);
-    const hackathonIds = userHackathons.map(h => h.id);
+    const startupIds = userStartups.map(s => s._id);
+    const hackathonIds = userHackathons.map(h => h._id);
 
     if (startupIds.length === 0 && hackathonIds.length === 0) {
       return res.json({ applications: [] });
@@ -270,7 +270,7 @@ router.put('/:id/status', authenticateToken, async (req: AuthRequest, res) => {
   } catch (error: any) {
     console.error('Update application status error:', error);
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors[0].message });
+      return res.status(400).json({ error: error.issues[0].message });
     }
     res.status(500).json({ error: 'Internal server error' });
   }

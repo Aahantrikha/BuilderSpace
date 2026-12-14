@@ -5,10 +5,10 @@ const getApiBaseUrl = () => {
     return import.meta.env.VITE_API_URL;
   }
   
-  // If accessing from network (not localhost), use the same host for API
+  // The production server serves the frontend and API on one origin.
   const currentHost = window.location.hostname;
   if (currentHost !== 'localhost' && currentHost !== '127.0.0.1') {
-    return `http://${currentHost}:3001/api`;
+    return '/api';
   }
   
   // Default to localhost
@@ -137,12 +137,13 @@ class ApiService {
   }
 
   async getStartup(id: string) {
-    return this.request<{ startup: any; hasApplied: boolean }>(`/startups/${id}`);
+    return this.request<{ startup: any; hasApplied: boolean; isFounder: boolean }>(`/startups/${id}`);
   }
 
   async createStartup(data: {
     name: string;
     description: string;
+    logo?: string;
     stage: string;
     skillsNeeded?: string[];
   }) {
@@ -174,12 +175,13 @@ class ApiService {
   }
 
   async getHackathon(id: string) {
-    return this.request<{ hackathon: any; hasApplied: boolean }>(`/hackathons/${id}`);
+    return this.request<{ hackathon: any; hasApplied: boolean; isCreator: boolean }>(`/hackathons/${id}`);
   }
 
   async createHackathon(data: {
     name: string;
     description: string;
+    logo?: string;
     teamSize: number;
     deadline: Date;
     skillsNeeded?: string[];

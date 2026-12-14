@@ -132,7 +132,7 @@ export function handleDatabaseError(error: any): AppError {
  * Handles Zod validation errors and provides clear messages
  */
 export function handleValidationError(error: ZodError): AppError {
-  const firstError = error.errors[0];
+  const firstError = error.issues[0];
   
   let message = 'Validation error';
   let code = ValidationErrorType.INVALID_FORMAT;
@@ -142,7 +142,7 @@ export function handleValidationError(error: ZodError): AppError {
     
     switch (firstError.code) {
       case 'invalid_type':
-        message = `Invalid type for field '${field}'. Expected ${firstError.expected}, got ${firstError.received}.`;
+        message = `Invalid type for field '${field}'. Expected ${firstError.expected}.`;
         code = ValidationErrorType.INVALID_TYPE;
         break;
       
@@ -156,7 +156,7 @@ export function handleValidationError(error: ZodError): AppError {
         code = ValidationErrorType.OUT_OF_RANGE;
         break;
       
-      case 'invalid_string':
+      case 'invalid_format':
         message = `Invalid format for field '${field}'. ${firstError.message}`;
         code = ValidationErrorType.INVALID_FORMAT;
         break;
@@ -170,7 +170,7 @@ export function handleValidationError(error: ZodError): AppError {
     400,
     message,
     code,
-    { errors: error.errors }
+    { errors: error.issues }
   );
 }
 

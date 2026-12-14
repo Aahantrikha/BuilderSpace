@@ -104,7 +104,7 @@ router.get('/:id', optionalAuth, async (req: AuthRequest, res) => {
 
     // Transform to match expected format
     const result = {
-      id: startup.id,
+      id: startup._id.toString(),
       name: startup.name,
       description: startup.description,
       stage: startup.stage,
@@ -164,7 +164,7 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
     res.status(201).json({
       message: 'Startup created successfully',
       startup: {
-        id: newStartup.id,
+        id: newStartup._id.toString(),
         name: newStartup.name,
         description: newStartup.description,
         stage: newStartup.stage,
@@ -183,8 +183,8 @@ router.post('/', authenticateToken, async (req: AuthRequest, res) => {
   } catch (error) {
     console.error('Create startup error:', (error as any)?.message || error);
     if (error instanceof z.ZodError) {
-      console.error('Validation errors:', error.errors);
-      return res.status(400).json({ error: error.errors[0].message });
+      console.error('Validation errors:', error.issues);
+      return res.status(400).json({ error: error.issues[0].message });
     }
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -220,7 +220,7 @@ router.put('/:id', authenticateToken, async (req: AuthRequest, res) => {
   } catch (error: any) {
     console.error('Update startup error:', error);
     if (error instanceof z.ZodError) {
-      return res.status(400).json({ error: error.errors[0].message });
+      return res.status(400).json({ error: error.issues[0].message });
     }
     res.status(500).json({ error: 'Internal server error' });
   }

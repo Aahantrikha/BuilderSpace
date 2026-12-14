@@ -1,7 +1,8 @@
 import { WebSocket, WebSocketServer } from 'ws';
 import type { Server } from 'http';
-import { TeamMember, TeamSpace } from '../db/index.js';
+import { TeamMember, TeamSpace, User } from '../db/index.js';
 import mongoose from 'mongoose';
+import { accessUserId } from './websocketAuth.js';
 
 /**
  * Message types for WebSocket communication
@@ -105,7 +106,7 @@ export class MessageBroadcastService {
     });
 
     this.wss.on('connection', (ws: WebSocket, req) => {
-      this.handleConnection(ws, req);
+      void this.handleConnection(ws, req).catch(() => ws.close(1011, 'Connection unavailable'));
     });
 
     // Start heartbeat monitoring
@@ -120,16 +121,16 @@ export class MessageBroadcastService {
    * @param ws - WebSocket connection
    * @param req - HTTP request
    */
-  private handleConnection(ws: WebSocket, req: any): void {
-    // Extract userId from query parameters or headers
-    const url = new URL(req.url || '', `http://${req.headers.host}`);
-    const userId = url.searchParams.get('userId');
+  private async handleConnection(ws: WebSocket, req: any): Promise<void> {
+    const protocols = String(req.headers['sec-websocket-protocol'] || '').split(',').map(value => value.trim());
+    const userId = accessUserId(protocols[0] === 'access' ? protocols[1] : null);
 
-    if (!userId) {
-      ws.close(1008, 'User ID required');
+    if (!userId || !mongoose.isValidObjectId(userId) || !await User.findById(userId).select('_id')) {
+      ws.close(1008, 'Valid access token required');
       return;
     }
 
+    this.connections.get(userId)?.ws.close(1000, 'Reconnected');
     // Store connection
     this.connections.set(userId, {
       userId,
@@ -159,7 +160,7 @@ export class MessageBroadcastService {
 
     // Handle disconnection
     ws.on('close', () => {
-      this.handleDisconnection(userId);
+      this.handleDisconnection(userId, ws);
     });
 
     // Handle errors
@@ -201,7 +202,8 @@ export class MessageBroadcastService {
    * 
    * @param userId - User ID
    */
-  private handleDisconnection(userId: string): void {
+  private handleDisconnection(userId: string, ws: WebSocket): void {
+    if (this.connections.get(userId)?.ws !== ws) return;
     this.connections.delete(userId);
     console.log(`🔌 User ${userId} disconnected from WebSocket`);
 

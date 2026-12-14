@@ -10,6 +10,11 @@ export interface BuilderSpaceDetails {
   updatedAt: Date;
 }
 
+function spaceDetails(space: InstanceType<typeof TeamSpace>): BuilderSpaceDetails {
+  const value = space.toObject();
+  return { ...value, id: value._id.toString(), postId: value.postId.toString() };
+}
+
 export class BuilderSpaceService {
   /**
    * Create a Builder Space for a team
@@ -59,7 +64,7 @@ export class BuilderSpaceService {
       description,
     });
 
-    return result.toObject() as BuilderSpaceDetails;
+    return spaceDetails(result);
   }
 
   /**
@@ -89,7 +94,7 @@ export class BuilderSpaceService {
       throw new Error('Access denied: User is not a team member');
     }
 
-    return space.toObject() as BuilderSpaceDetails;
+    return spaceDetails(space);
   }
 
   /**
@@ -108,7 +113,7 @@ export class BuilderSpaceService {
       postId
     });
 
-    return space ? (space.toObject() as BuilderSpaceDetails) : null;
+    return space ? spaceDetails(space) : null;
   }
 
   /**
